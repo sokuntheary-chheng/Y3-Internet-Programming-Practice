@@ -4,7 +4,9 @@ import {
   Get,
   Post,
   HttpCode,
+  UseGuards,
 } from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { AuthService } from './auth.service.js';
 import { CurrentUser } from './current-user.decorator.js';
 import { Public } from './auth.guard.js';
@@ -16,6 +18,8 @@ export class AuthController {
 
   // 201 User (no password) — the default status for @Post
   @Public()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('auth/register')
   register(@Body() dto: RegisterDto) {
     return this.auth.register(dto);
@@ -23,6 +27,8 @@ export class AuthController {
 
   // 200 { token } — @Post defaults to 201, so the status is set back to 200
   @Public()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('auth/login')
   @HttpCode(200)
   login(@Body() dto: LoginDto) {
