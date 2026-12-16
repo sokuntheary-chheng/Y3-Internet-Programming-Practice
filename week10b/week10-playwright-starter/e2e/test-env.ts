@@ -8,7 +8,7 @@ export const WEB_URL = `http://localhost:${WEB_PORT}`;
 
 // Change the user and password if your PostgreSQL is not the course's Docker one.
 export const DATABASE_URL =
-  'postgresql://postgres:postgres@localhost:5432/campus_events_e2e';
+  'postgresql://postgres:postgres@127.0.0.1:5432/campus_events_e2e';
 
 // The environment the API runs with during the e2e tests.
 export const apiEnv = {

@@ -18,4 +18,13 @@ setup('log in as organiser', async ({ page }) => {
 
 // C5: the same for the student (users.student), saved to STATE.student.
 // Also check that the header shows the student's name, Dara.
-setup.fixme('log in as student', async ({ page }) => {});
+setup('log in as student', async ({ page }) => {
+  const login = new LoginPage(page);
+  await login.goto();
+  await login.logIn(users.student.email, users.student.password);
+
+  await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
+  // The header shows the logged-in user's name
+  await expect(page.getByText(users.student.name, { exact: true })).toBeVisible();
+  await page.context().storageState({ path: STATE.student });
+});
