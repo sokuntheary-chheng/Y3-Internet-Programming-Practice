@@ -35,10 +35,10 @@ export function startRealtime(createSocket: SocketFactory = defaultFactory) {
   function connect(token: string | null) {
     socket?.disconnect();
     socket = createSocket(token);
-    // TODO D1: on "seats", call events.applySeats(message);
-    // on "notification", call notifications.push(message)
-    void events;
-    void notifications;
+    socket.on("seats", (message: SeatsMessage) => events.applySeats(message));
+    socket.on("notification", (message: NotificationMessage) =>
+      notifications.push(message),
+    );
   }
 
   const stop = watch(() => auth.token, connect, { immediate: true });
