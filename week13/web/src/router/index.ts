@@ -1,11 +1,14 @@
-import { createRouter, createWebHistory, type RouterHistory } from "vue-router";
+import { createRouter, createWebHistory, START_LOCATION, type RouterHistory } from "vue-router";
+import { requestFocus } from "./focus";
 import { useAuthStore } from "../stores/auth";
 import EventsPage from "../pages/EventsPage.vue";
-import LoginPage from "../pages/LoginPage.vue";
-import NewEventPage from "../pages/NewEventPage.vue";
-import EventDetailPage from "../pages/EventDetailPage.vue";
-import MyBookingsPage from "../pages/MyBookingsPage.vue";
-import NotFoundPage from "../pages/NotFoundPage.vue";
+
+// Only the first page is in the main bundle; the others are downloaded when visited
+const LoginPage = () => import("../pages/LoginPage.vue");
+const NewEventPage = () => import("../pages/NewEventPage.vue");
+const EventDetailPage = () => import("../pages/EventDetailPage.vue");
+const MyBookingsPage = () => import("../pages/MyBookingsPage.vue");
+const NotFoundPage = () => import("../pages/NotFoundPage.vue");
 
 declare module "vue-router" {
   interface RouteMeta {
@@ -36,6 +39,11 @@ export function makeRouter(history: RouterHistory = createWebHistory()) {
     if (to.meta.organiserOnly && !auth.isOrganiser) {
       return { name: "events", query: { denied: "1" } };
     }
+  });
+
+  // Not on the first load, and not when only the query changes (typing in the search box)
+  router.afterEach((to, from, failure) => {
+    if (!failure) requestFocus(from !== START_LOCATION && to.path !== from.path);
   });
 
   return router;

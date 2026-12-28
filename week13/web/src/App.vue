@@ -11,6 +11,11 @@ const bookings = useBookingsStore();
 const { totalSeats } = storeToRefs(bookings);
 const router = useRouter();
 
+// Moves the focus past the menu, without adding "#main" to the address
+function skipToMain() {
+  document.getElementById("main")?.focus();
+}
+
 function logout() {
   auth.logout();
   bookings.clear();
@@ -19,6 +24,7 @@ function logout() {
 </script>
 
 <template>
+  <a href="#main" class="skip" @click.prevent="skipToMain">Skip to main content</a>
   <header class="top">
     <nav>
       <RouterLink to="/" class="brand">Campus Events</RouterLink>
@@ -33,13 +39,15 @@ function logout() {
       <RouterLink v-else to="/login">Log in</RouterLink>
     </div>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
     <RouterView />
   </main>
   <NotificationToasts />
 </template>
 
 <style scoped>
+.skip { position: absolute; left: -999px; background: white; color: #1b1b1f; padding: 8px 12px; border-radius: 6px; z-index: 20; }
+.skip:focus { left: 8px; top: 8px; }
 .top { background: #1b1b1f; color: white; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 nav { display: flex; gap: 16px; align-items: center; }
 nav a, .user a { color: #e5e7eb; text-decoration: none; }

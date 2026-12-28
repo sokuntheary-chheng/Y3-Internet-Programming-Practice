@@ -3,6 +3,8 @@ import { computed, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import { hasErrors, validateLogin, validateRegister } from "../validation";
+import { useFieldErrors } from "../useFieldErrors";
+import { usePageHeading } from "../usePageHeading";
 
 const auth = useAuthStore();
 const route = useRoute();
@@ -11,7 +13,6 @@ const router = useRouter();
 // One page for both: "Log in" and "Create an account"
 const mode = ref<"login" | "register">("login");
 const form = reactive({ name: "", email: "", password: "" });
-const submitted = ref(false);
 const pending = ref(false);
 const serverError = ref<string | null>(null);
 
@@ -19,14 +20,17 @@ const errors = computed<Record<string, string | undefined>>(() =>
   mode.value === "login" ? validateLogin(form) : validateRegister(form),
 );
 
+const { submitted, message, errorId, field, showErrors } = useFieldErrors(() => errors.value);
+const heading = usePageHeading(() => (mode.value === "login" ? "Log in" : "Create an account"));
+
 function switchMode() {
   mode.value = mode.value === "login" ? "register" : "login";
   submitted.value = false;
   serverError.value = null;
 }
 
-async function onSubmit() {
-  submitted.value = true;
+async function onSubmit(e: Event) {
+  void showErrors(e.target);
   serverError.value = null;
   if (hasErrors(errors.value)) return;
   pending.value = true;
@@ -49,7 +53,7 @@ async function onSubmit() {
 
 <template>
   <section class="card">
-    <h1>{{ mode === "login" ? "Log in" : "Create an account" }}</h1>
+    <h1 ref="heading" tabindex="-1">{{ mode === "login" ? "Log in" : "Create an account" }}</h1>
     <p v-if="route.query.redirect" class="hint">Please log in to continue.</p>
     <p v-if="serverError" class="error" role="alert">{{ serverError }}</p>
 
@@ -57,27 +61,28 @@ async function onSubmit() {
       <template v-if="mode === 'register'">
         <label>
           Name
-          <input v-model="form.name" name="name" autocomplete="name" />
+          <input v-model="form.name" name="name" v-bind="field('name')" autocomplete="name" />
         </label>
-        <p v-if="submitted && errors.name" class="error">{{ errors.name }}</p>
+        <p v-if="message('name')" :id="errorId('name')" class="error">{{ message('name') }}</p>
       </template>
 
       <label>
         Email
-        <input v-model="form.email" name="email" type="email" autocomplete="email" />
+        <input v-model="form.email" name="email" v-bind="field('email')" type="email" autocomplete="email" />
       </label>
-      <p v-if="submitted && errors.email" class="error">{{ errors.email }}</p>
+      <p v-if="message('email')" :id="errorId('email')" class="error">{{ message('email') }}</p>
 
       <label>
         Password
         <input
           v-model="form.password"
           name="password"
+          v-bind="field('password')"
           type="password"
           :autocomplete="mode === 'login' ? 'current-password' : 'new-password'"
         />
       </label>
-      <p v-if="submitted && errors.password" class="error">{{ errors.password }}</p>
+      <p v-if="message('password')" :id="errorId('password')" class="error">{{ message('password') }}</p>
 
       <button type="submit" :disabled="pending">
         {{ pending ? "Please wait..." : mode === "login" ? "Log in" : "Create account" }}
@@ -94,8 +99,8 @@ async function onSubmit() {
 .card { background: white; border-radius: 10px; padding: 24px; max-width: 400px; margin: 24px auto; }
 form { display: flex; flex-direction: column; gap: 8px; }
 label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
-.error { color: #d73a49; margin: 0; font-size: 0.9rem; }
+.error { color: #b42318; margin: 0; font-size: 0.9rem; }
 .hint { color: #6b7280; }
 form button { align-self: flex-start; margin-top: 8px; }
-.link { background: none; color: #3178c6; padding: 0; margin-top: 16px; }
+.link { background: none; color: #2563a8; padding: 0; margin-top: 16px; }
 </style>

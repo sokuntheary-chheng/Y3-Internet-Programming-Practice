@@ -13,6 +13,7 @@ import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { CurrentUser } from './current-user.decorator.js';
+import { NoStore } from '../common/cache-control.js';
 import type { AuthUser } from './auth-user.js';
 
 @Controller('auth')
@@ -34,6 +35,7 @@ export class AuthController {
   }
 
   @Get('me')
+  @NoStore()
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   me(@CurrentUser() user: AuthUser) {

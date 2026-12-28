@@ -50,6 +50,6 @@ async function onChange(e: Event) {
 
 <style scoped>
 .upload { border-top: 1px solid #e5e7eb; margin-top: 16px; padding-top: 16px; }
-.ok { color: #2da44e; }
-.error { color: #d73a49; font-weight: 600; }
+.ok { color: #1a7f37; }
+.error { color: #b42318; font-weight: 600; }
 </style>

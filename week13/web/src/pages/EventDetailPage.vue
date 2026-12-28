@@ -10,6 +10,7 @@ import BookingForm from "../components/BookingForm.vue";
 import StatusMessage from "../components/StatusMessage.vue";
 import ImageUpload from "../components/ImageUpload.vue";
 import { apiUrl } from "../api/http";
+import { usePageHeading } from "../usePageHeading";
 
 // With `props: true` in the route, the :id param arrives as a prop (a string)
 const props = defineProps<{ id: string }>();
@@ -53,6 +54,7 @@ async function onBook(input: BookingInput) {
     pending.value = false;
   }
 }
+const heading = usePageHeading(() => event.value?.title ?? "Event");
 </script>
 
 <template>
@@ -63,7 +65,7 @@ async function onBook(input: BookingInput) {
   <article v-else class="detail">
     <p class="category">{{ event.category }}</p>
     <img v-if="event.imageUrl" :src="apiUrl(event.imageUrl)" alt="" class="picture" width="800" height="400" />
-    <h1>{{ event.title }}</h1>
+    <h1 ref="heading" tabindex="-1">{{ event.title }}</h1>
     <p class="meta">{{ formatDate(event.startsAt) }} · {{ event.location }}</p>
     <!-- {{ }} always shows text, never HTML. pre-line keeps the organiser's line breaks
          without v-html, so a description like <img onerror=...> cannot run code (XSS). -->
@@ -87,10 +89,10 @@ async function onBook(input: BookingInput) {
 
 <style scoped>
 .detail { background: white; border-radius: 10px; padding: 24px; margin-top: 12px; }
-.category { text-transform: uppercase; font-size: 0.75rem; color: #3178c6; margin: 0; }
+.category { text-transform: uppercase; font-size: 0.75rem; color: #2563a8; margin: 0; }
 h1 { margin: 4px 0; }
 .meta { color: #6b7280; }
 .picture { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 8px; }
 .description { white-space: pre-line; }
-.error, .badge { color: #d73a49; font-weight: 600; }
+.error, .badge { color: #b42318; font-weight: 600; }
 </style>

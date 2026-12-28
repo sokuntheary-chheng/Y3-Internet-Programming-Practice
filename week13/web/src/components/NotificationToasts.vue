@@ -11,7 +11,7 @@ const { toasts } = storeToRefs(store);
   <div class="toasts" role="status" aria-live="polite">
     <div v-for="t in toasts" :key="t.id" class="toast">
       <RouterLink :to="{ name: 'event-detail', params: { id: t.eventId } }">{{ t.text }}</RouterLink>
-      <button type="button" class="close" @click="store.dismiss(t.id)"></button>
+      <button type="button" class="close" aria-label="Dismiss notification" @click="store.dismiss(t.id)"></button>
     </div>
   </div>
 </template>

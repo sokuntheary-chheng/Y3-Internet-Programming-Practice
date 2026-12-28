@@ -7,6 +7,7 @@ import type { Category, EventQuery, SortField } from "../types";
 import EventList from "../components/EventList.vue";
 import AppPager from "../components/AppPager.vue";
 import StatusMessage from "../components/StatusMessage.vue";
+import { usePageHeading } from "../usePageHeading";
 
 const PAGE_SIZE = 6;
 const SORTS: Record<string, { sort: SortField; order: "asc" | "desc"; label: string }> = {
@@ -50,10 +51,11 @@ watch(searchText, value => {
   clearTimeout(timer);
   timer = setTimeout(() => update({ search: value.trim() }), 300);
 });
+const heading = usePageHeading(() => "Upcoming events");
 </script>
 
 <template>
-  <h1>Upcoming events</h1>
+  <h1 ref="heading" tabindex="-1">Upcoming events</h1>
   <p v-if="route.query.denied" class="notice" role="alert">Only organisers can create events.</p>
 
   <div class="filters">
@@ -84,6 +86,6 @@ watch(searchText, value => {
 .notice { background: #fff8c5; padding: 8px 12px; border-radius: 6px; }
 .filters { display: flex; gap: 8px; flex-wrap: wrap; }
 .filters input { flex: 1; min-width: 200px; }
-.count { color: #6b7280; }
+.count { color: #4b5563; }
 .empty { padding: 32px; text-align: center; background: white; border-radius: 10px; }
 </style>

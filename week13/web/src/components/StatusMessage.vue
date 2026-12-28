@@ -16,6 +16,6 @@ defineEmits<{ retry: [] }>();
 
 <style scoped>
 .status { padding: 32px; text-align: center; background: white; border-radius: 10px; }
-.error { color: #d73a49; }
+.error { color: #b42318; }
 .error p { margin-top: 0; }
 </style>

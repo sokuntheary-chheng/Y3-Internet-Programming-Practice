@@ -23,6 +23,7 @@ import { ListEventsQuery } from './dto/list-events.query.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { Roles, RolesGuard } from '../auth/roles.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
+import { Revalidate } from '../common/cache-control.js';
 import type { AuthUser } from '../auth/auth-user.js';
 
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB
@@ -34,11 +35,13 @@ export class EventsController {
   constructor(private readonly events: EventsService) {}
 
   @Get()
+  @Revalidate()
   findAll(@Query() query: ListEventsQuery) {
     return this.events.findAll(query);
   }
 
   @Get(':id')
+  @Revalidate()
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.events.findOne(id);
   }

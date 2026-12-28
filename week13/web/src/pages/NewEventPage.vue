@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 import { useEventsStore } from "../stores/events";
 import type { EventInput } from "../types";
 import EventForm from "../components/EventForm.vue";
+import { usePageHeading } from "../usePageHeading";
 
 const store = useEventsStore();
 const router = useRouter();
@@ -22,14 +23,15 @@ async function onSubmit(input: EventInput) {
     pending.value = false;
   }
 }
+const heading = usePageHeading(() => "New event");
 </script>
 
 <template>
-  <h1>New event</h1>
+  <h1 ref="heading" tabindex="-1">New event</h1>
   <p v-if="error" class="error" role="alert">{{ error }}</p>
   <EventForm :pending="pending" @submit="onSubmit" />
 </template>
 
 <style scoped>
-.error { color: #d73a49; font-weight: 600; }
+.error { color: #b42318; font-weight: 600; }
 </style>

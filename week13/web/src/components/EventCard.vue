@@ -13,11 +13,12 @@ const almostFull = computed(() => left.value > 0 && left.value <= 5);
 
 <template>
   <article class="card" :class="{ full: isFull }">
-    <img v-if="event.imageUrl" :src="apiUrl(event.imageUrl)" class="picture" />
+    <!-- alt="": decoration, the title below names the event. width/height keep its space. -->
+    <img v-if="event.imageUrl" :src="apiUrl(event.imageUrl)" alt="" width="400" height="200" loading="lazy" class="picture" />
     <p class="category">{{ event.category }}</p>
-    <h4>
+    <h2>
       <RouterLink :to="{ name: 'event-detail', params: { id: event.id } }">{{ event.title }}</RouterLink>
-    </h4>
+    </h2>
     <p class="meta">{{ formatDate(event.startsAt) }} · {{ event.location }}</p>
 
     <p v-if="isFull" class="badge">Full</p>
@@ -29,14 +30,14 @@ const almostFull = computed(() => left.value > 0 && left.value <= 5);
 
 <style scoped>
 .card { background: white; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
-.card.full { opacity: 0.7; }
-.picture { width: 100%; object-fit: cover; border-radius: 6px; }
-h4 { font-size: 1.1rem; margin: 0; }
-h4 a { color: inherit; text-decoration: none; }
-h4 a:hover { text-decoration: underline; }
-.category { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; color: #3178c6; margin: 0; }
-.meta { color: #9ca3af; margin: 0; }
+.card.full { border: 2px solid #d1d5db; }
+.picture { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 6px; }
+h2 { font-size: 1.1rem; margin: 0; }
+h2 a { color: inherit; text-decoration: none; }
+h2 a:hover { text-decoration: underline; }
+.category { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; color: #2563a8; margin: 0; }
+.meta { color: #4b5563; margin: 0; }
 .seats, .badge { margin: 0; font-weight: 600; }
-.warn { color: #d73a49; }
-.badge { color: white; background: #d73a49; align-self: flex-start; padding: 2px 10px; border-radius: 999px; }
+.warn { color: #b42318; }
+.badge { color: white; background: #b42318; align-self: flex-start; padding: 2px 10px; border-radius: 999px; }
 </style>

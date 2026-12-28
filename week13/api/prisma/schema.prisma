@@ -52,8 +52,11 @@ model Event {
   organiser   User      @relation(fields: [organiserId], references: [id])
 
   @@index([startsAt])
-  // TODO P4: run `npm run db:seed-many`, then EXPLAIN ANALYZE the queries in the
-  // handout. Add the indexes the slow ones need, and a migration for them.
+  // Week 13: for the category filter, the title sort and "my events".
+  // ILIKE '%lab%' cannot use a normal (B-tree) index: it has no fixed start.
+  @@index([category, startsAt])
+  @@index([title])
+  @@index([organiserId])
 }
 
 model Booking {

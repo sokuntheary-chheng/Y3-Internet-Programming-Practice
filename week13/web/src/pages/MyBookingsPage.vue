@@ -4,6 +4,7 @@ import { storeToRefs } from "pinia";
 import { useBookingsStore } from "../stores/bookings";
 import type { Booking } from "../types";
 import StatusMessage from "../components/StatusMessage.vue";
+import { usePageHeading } from "../usePageHeading";
 
 const store = useBookingsStore();
 const { bookings, loading, totalSeats } = storeToRefs(store);
@@ -30,10 +31,11 @@ async function onCancel(b: Booking) {
     error.value = e instanceof Error ? e.message : "Could not cancel.";
   }
 }
+const heading = usePageHeading(() => "My bookings");
 </script>
 
 <template>
-  <h1>My bookings</h1>
+  <h1 ref="heading" tabindex="-1">My bookings</h1>
   <StatusMessage v-if="error" kind="error" :message="error" @retry="load" />
   <StatusMessage v-else-if="loading" kind="loading" />
   <p v-else-if="bookings.length === 0" class="empty">
@@ -56,5 +58,5 @@ async function onCancel(b: Booking) {
 .list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .list li { background: white; border-radius: 10px; padding: 12px 16px; display: flex; gap: 16px; align-items: center; }
 .list li span { flex: 1; color: #6b7280; }
-.secondary { background: #d73a49; }
+.secondary { background: #b42318; }
 </style>

@@ -4,7 +4,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
 import helmet from 'helmet';
-// import compression from 'compression'; // TODO P2
+import compression from 'compression';
 import { resolve } from 'node:path';
 import { PrismaExceptionFilter } from './common/prisma-exception.filter.js';
 import { requestLogger } from './common/request-logger.js';
@@ -21,8 +21,8 @@ export function configureApp(app: NestExpressApplication) {
 
   if (config.get('NODE_ENV') !== 'test') app.use(requestLogger);
 
-  // TODO P2: compress responses larger than 1 kB (the `compression` package is installed).
-  // Measure first: curl -s -o /dev/null -w "%{size_download}\n" -H "Accept-Encoding: gzip" localhost:3000/events
+  // Gzip responses over 1 kB; smaller ones are not worth the CPU time
+  app.use(compression({ threshold: 1024 }));
 
   // Validate every request body and query against its DTO class
   app.useGlobalPipes(
@@ -50,8 +50,9 @@ export function configureApp(app: NestExpressApplication) {
     prefix: '/uploads/',
     index: false,
     dotfiles: 'deny',
-    // TODO P3: a picture never changes under the same name. Let browsers keep it for a year
-    // (serve-static options: maxAge and immutable)
+    // A picture never changes under the same name (a new upload gets a new name)
+    maxAge: '365d',
+    immutable: true,
   });
 
   // API documentation generated from the controllers and DTOs: /docs (and /docs-json)
