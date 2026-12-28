@@ -35,10 +35,11 @@ export class JobsController {
     return this.store.all();
   }
 
-  // TODO C2: Server-Sent Events on GET /jobs/stream:
-  //   @Sse('stream')
-  //   stream(): Observable<MessageEvent> { return this.events.stream(); }
-  // Put it HERE, before ':id', or "stream" would be read as an id.
+  // Must stay above ':id', or "stream" would be read as an id
+  @Sse('stream')
+  stream(): Observable<MessageEvent> {
+    return this.events.stream();
+  }
 
   @Get(':id')
   get(@Param('id', ParseIntPipe) id: number): PrintJob {
@@ -47,21 +48,29 @@ export class JobsController {
     return job;
   }
 
-  // TODO A1: this answers 201 Created and nothing is ever printed. Change it so that it:
-  //  - answers 202 Accepted (@HttpCode(202)): "I have your job, it is not done yet"
-  //  - sets the Location header to /jobs/<id>. Add a parameter
-  //      @Res({ passthrough: true }) res: Response
-  //    and call res.location(...). (passthrough: Nest still sends the return value.)
-  //  - wakes the worker: this.worker.wake(), NOT awaited
-  //  - returns a copy of the job, { ...job }, made BEFORE the worker wakes: the worker
-  //    starts at once and changes the job, but this answer must still say "queued"
+  // 202 Accepted: the job is taken, but not printed yet
   @Post()
-  create(@Body() dto: CreateJobDto): PrintJob {
-    return this.store.add(dto.fileName, dto.pages);
+  @HttpCode(202)
+  create(
+    @Body() dto: CreateJobDto,
+    @Res({ passthrough: true }) res: Response,
+  ): PrintJob {
+    const job = this.store.add(dto.fileName, dto.pages);
+    res.location(`/jobs/${job.id}`);
+    // Copy before waking: the worker starts at once and changes the job
+    const answer = { ...job };
+    this.worker.wake(); // not awaited
+    return answer;
   }
 
-  // TODO F (stretch): DELETE /jobs/:id cancels a job that has not started printing.
-  //  204 No Content if it is queued (this.store.remove(id)); 404 if there is no such job;
-  //  409 Conflict (ConflictException) if it is printing, retrying, done or failed.
-  //  The Cancel button in the Vue app already calls this route.
+  // Only a job that has not started printing can be cancelled
+  @Delete(':id')
+  @HttpCode(204)
+  cancel(@Param('id', ParseIntPipe) id: number): void {
+    const job = this.get(id); // 404 if there is no such job
+    if (job.status !== 'queued') {
+      throw new ConflictException(`Print job ${id} is already ${job.status}`);
+    }
+    this.store.remove(id);
+  }
 }

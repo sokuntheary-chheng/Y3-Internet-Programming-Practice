@@ -18,20 +18,27 @@ export function startLive(createSource: SourceFactory = defaultFactory) {
   const status = ref<LiveStatus>("connecting");
   const source = createSource(`${API_URL}/jobs/stream`);
 
-  // TODO D1: "event: job" carries a whole job as JSON in e.data.
-  //   source.addEventListener("job", e => { ... });
-  //   Parse it: JSON.parse((e as MessageEvent<string>).data) as PrintJob
-  //   and give it to jobs.upsert(...)
+  // A whole job as JSON; the store keeps the newest version
+  source.addEventListener("job", e => {
+    jobs.upsert(JSON.parse((e as MessageEvent<string>).data) as PrintJob);
+  });
 
-  // TODO D2: "event: removed" carries { id }. Call jobs.remove(id).
+  source.addEventListener("removed", e => {
+    const { id } = JSON.parse((e as MessageEvent<string>).data) as { id: number };
+    jobs.remove(id);
+  });
 
-  // TODO D3: "open": the stream is connected (at first, or again after the API restarted).
-  //   Set status.value = "live", and load the list now: void jobs.load()
-  //   Why now, and not before opening the stream? (Explain-it question 2)
+  // Fires at first and after every reconnect. Loading now means no change can
+  // slip between the list and the stream.
+  source.addEventListener("open", () => {
+    status.value = "live";
+    void jobs.load();
+  });
 
-  // TODO D4: "error": the connection broke. Set status.value = "reconnecting".
-  //   EventSource tries again by itself, so there is nothing else to do.
+  // EventSource reconnects by itself
+  source.addEventListener("error", () => {
+    status.value = "reconnecting";
+  });
 
-  void (null as PrintJob | null); // remove this line when you use PrintJob above
   return { status, stop: () => source.close() };
 }
