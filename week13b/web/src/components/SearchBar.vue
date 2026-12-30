@@ -9,14 +9,13 @@ const emit = defineEmits<{ search: [] }>();
 
 <template>
   <form class="search" role="search" @submit.prevent="emit('search')">
-    <!-- TODO D4: a placeholder is not a label: it disappears when you type, and many screen
-         readers do not read it. Give each field an id and add a <label for="that id"> above it.
-         Use the labels "Title" and "Genre". -->
     <div class="field">
-      <input v-model="q" type="search" placeholder="Search by title" />
+      <label for="search-q">Title</label>
+      <input id="search-q" v-model="q" type="search" placeholder="Search by title" />
     </div>
     <div class="field">
-      <select v-model="genre">
+      <label for="search-genre">Genre</label>
+      <select id="search-genre" v-model="genre">
         <option value="">All genres</option>
         <option v-for="g in genres" :key="g.name" :value="g.name">{{ g.name }}</option>
       </select>
