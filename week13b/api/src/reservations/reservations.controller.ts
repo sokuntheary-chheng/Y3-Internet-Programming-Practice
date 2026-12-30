@@ -15,6 +15,7 @@ export class ReservationsController {
 
   // One student's reservations: personal data (TODO B4)
   @Get()
+  @NoStore()
   forStudent(@Query() query: ListReservationsQuery) {
     return this.reservations.forStudent(query.studentId);
   }

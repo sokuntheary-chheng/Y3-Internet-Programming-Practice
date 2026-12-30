@@ -14,7 +14,7 @@ const router = useRouter();
   <div class="card" @click="router.push(`/books/${book.id}`)">
     <!-- TODO C2: add loading="lazy" width="120" height="180" -->
     <!-- TODO D2: add alt="" (the title is right next to the picture) -->
-    <img :src="book.coverUrl" class="cover" />
+    <img :src="book.coverUrl" class="cover" loading="lazy" width="120" height="180" />
     <div class="card-body">
       <!-- TODO D5: the page's h1 is "Find a book". Which level should the card titles be? -->
       <h4 class="card-title">{{ book.title }}</h4>
